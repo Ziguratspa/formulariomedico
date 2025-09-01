@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Ficha Médica</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        
+        .form-section {
+            flex: 2;
+            min-width: 300px;
+            padding: 20px;
+        }
+        
+        .search-section {
+            flex: 1;
+            min-width: 250px;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 8px;
+            margin-left: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+        
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+        }
+        
+        .btn-secondary:hover {
+            background: #bdc3c7;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .search-box {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+        
+        .search-box button {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+        
+        .search-results {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .patient-item {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            cursor: pointer;
+        }
+        
+        .patient-item:hover {
+            background: #dfe6e9;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+            animation: modalFadeIn 0.3s;
+        }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+            gap: 10px;
+        }
+        
+        .required::after {
+            content: " *";
+            color: var(--danger);
+        }
+        
+        .patient-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid var(--warning);
+        }
+        
+        .edit-timestamp {
+            text-align: center;
+            padding: 15px;
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-size: 0.9em;
+            border-top: 1px solid #ecf0f1;
+            background-color: #f9f9f9;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .search-section {
+                margin-left: 0;
+                margin-top: 20px;
+            }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
+            
+            .modal-buttons button {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Formulario de Ficha Médica</h1>
+            <p class="subtitle">Sistema de registro y gestión de pacientes</p>
+        </header>
+        
+        <div class="content">
+            <section class="form-section">
+                <form id="medicalForm">
+                    <div class="form-group">
+                        <label for="rut" class="required">RUT</label>
+                        <input type="text" id="rut" placeholder="12345678-9" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nombres" class="required">Nombres</label>
+                        <input type="text" id="nombres" placeholder="Juan Antonio" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="apellidos" class="required">Apellidos</label>
+                        <input type="text" id="apellidos" placeholder="Pérez González" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="direccion" class="required">Dirección</label>
+                        <input type="text" id="direccion" placeholder="Av. Principal 123" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ciudad" class="required">Ciudad</label>
+                        <input type="text" id="ciudad" placeholder="Santiago" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="telefono" class="required">Teléfono</label>
+                        <input type="tel" id="telefono" placeholder="+56 9 1234 5678" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" placeholder="ejemplo@correo.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fechaNacimiento" class="required">Fecha de Nacimiento</label>
+                        <input type="date" id="fechaNacimiento" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="estadoCivil">Estado Civil</label>
+                        <select id="estadoCivil">
+                            <option value="">Seleccione...</option>
+                            <option value="soltero">Soltero(a)</option>
+                            <option value="casado">Casado(a)</option>
+                            <option value="divorciado">Divorciado(a)</option>
+                            <option value="viudo">Viudo(a)</option>
+                            <option value="union">Unión Civil</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="comentarios">Comentarios</label>
+                        <textarea id="comentarios" rows="4" placeholder="Observaciones médicas relevantes..."></textarea>
+                    </div>
+                    
+                    <div class="buttons">
+                        <button type="button" id="btnGuardar" class="btn btn-primary">Guardar</button>
+                        <button type="button" id="btnLimpiar" class="btn btn-secondary">Limpiar</button>
+                        <button type="button" id="btnCerrar" class="btn btn-danger">Cerrar</button>
+                    </div>
+                    
+                    <div class="edit-timestamp" id="editTimestamp">
+                        Última edición: <span id="timestampValue">Ningún registro editado</span>
+                    </div>
+                </form>
+            </section>
+            
+            <section class="search-section">
+                <h2>Búsqueda de Pacientes</h2>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Buscar por apellido...">
+                    <button id="btnBuscar" class="btn btn-primary">Buscar</button>
+                </div>
+                
+                <div class="search-results" id="searchResults">
+                    <!-- Los resultados de búsqueda aparecerán aquí -->
+                </div>
+            </section>
+        </div>
+    </div>
+    
+    <!-- Modal para confirmar sobrescritura -->
+    <div class="modal" id="overwriteModal">
+        <div class="modal-content">
+            <h2>⚠️ Paciente Existente</h2>
+            <div class="patient-info" id="existingPatientInfo">
+                <!-- Información del paciente existente -->
+            </div>
+            <p>El RUT ingresado ya existe en el sistema. ¿Desea sobrescribir los datos existentes?</p>
+            <div class="modal-buttons">
+                <button id="btnCancelar" class="btn btn-secondary">Cancelar</button>
+                <button id="btnSobrescribir" class="btn btn-primary">Sí, Sobescribir</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Referencias a elementos del DOM
+            const medicalForm = document.getElementById('medicalForm');
+            const btnGuardar = document.getElementById('btnGuardar');
+            const btnLimpiar = document.getElementById('btnLimpiar');
+            const btnCerrar = document.getElementById('btnCerrar');
+            const btnBuscar = document.getElementById('btnBuscar');
+            const searchInput = document.getElementById('searchInput');
+            const searchResults = document.getElementById('searchResults');
+            const overwriteModal = document.getElementById('overwriteModal');
+            const btnCancelar = document.getElementById('btnCancelar');
+            const btnSobrescribir = document.getElementById('btnSobrescribir');
+            const existingPatientInfo = document.getElementById('existingPatientInfo');
+            const timestampValue = document.getElementById('timestampValue');
+            
+            let currentRut = null;
+            let pacienteExistente = null;
+            
+            // Cargar pacientes desde localStorage
+            function cargarPacientes() {
+                const pacientes = localStorage.getItem('pacientes');
+                return pacientes ? JSON.parse(pacientes) : {};
+            }
+            
+            // Guardar pacientes en localStorage
+            function guardarPacientes(pacientes) {
+                localStorage.setItem('pacientes', JSON.stringify(pacientes));
+            }
+            
+            // Actualizar la marca de tiempo de edición
+            function actualizarTimestamp(fecha) {
+                if (fecha) {
+                    const fechaObj = new Date(fecha);
+                    timestampValue.textContent = fechaObj.toLocaleString('es-ES');
+                } else {
+                    timestampValue.textContent = 'Ningún registro editado';
+                }
+            }
+            
+            // Validar RUT chileno
+            function validarRUT(rut) {
+                if (!/^[0-9]+[-|‐][0-9kK]{1}$/.test(rut)) return false;
+                const tmp = rut.split('-');
+                let digv = tmp[1];
+                const cuerpo = tmp[0];
+                let suma = 0;
+                let multiplo = 2;
+                
+                for (let i = 1; i <= cuerpo.length; i++) {
+                    const index = multiplo * cuerpo.charAt(cuerpo.length - i);
+                    suma += index;
+                    if (multiplo < 7) multiplo += 1;
+                    else multiplo = 2;
+                }
+                
+                const expectedDV = 11 - (suma % 11);
+                if (expectedDV === 11) digv = '0';
+                else if (expectedDV === 10) digv = 'K';
+                else digv = String(expectedDV);
+                
+                return digv === digv.toUpperCase();
+            }
+            
+            // Limpiar formulario
+            function limpiarFormulario() {
+                medicalForm.reset();
+                currentRut = null;
+                pacienteExistente = null;
+                actualizarTimestamp(null);
+            }
+            
+            // Mostrar modal de sobrescritura con información del paciente existente
+            function mostrarModalSobrescritura(paciente) {
+                pacienteExistente = paciente;
+                existingPatientInfo.innerHTML = `
+                    <strong>Paciente actual:</strong><br>
+                    ${paciente.nombres} ${paciente.apellidos}<br>
+                    ${paciente.rut} | Tel: ${paciente.telefono}<br>
+                    Registrado el: ${new Date(paciente.fechaRegistro).toLocaleDateString()}
+                `;
+                overwriteModal.style.display = 'flex';
+            }
+            
+            // Ocultar modal de sobrescritura
+            function ocultarModalSobrescritura() {
+                overwriteModal.style.display = 'none';
+                pacienteExistente = null;
+            }
+            
+            // Guardar paciente
+            function guardarPaciente(sobrescribir = false) {
+                const rut = document.getElementById('rut').value;
+                const nombres = document.getElementById('nombres').value;
+                const apellidos = document.getElementById('apellidos').value;
+                const direccion = document.getElementById('direccion').value;
+                const ciudad = document.getElementById('ciudad').value;
+                const telefono = document.getElementById('telefono').value;
+                const email = document.getElementById('email').value;
+                const fechaNacimiento = document.getElementById('fechaNacimiento').value;
+                const estadoCivil = document.getElementById('estadoCivil').value;
+                const comentarios = document.getElementById('comentarios').value;
+                
+                // Validar campos requeridos
+                if (!rut || !nombres || !apellidos || !direccion || !ciudad || !telefono || !fechaNacimiento) {
+                    alert('Por favor, complete todos los campos requeridos (*)');
+                    return;
+                }
+                
+                // Validar RUT
+                if (!validarRUT(rut)) {
+                    alert('El RUT ingresado no es válido');
+                    return;
+                }
+                
+                const pacientes = cargarPacientes();
+                
+                // Verificar si el RUT ya existe (excepto cuando es el mismo que estamos editando)
+                if (pacientes[rut] && !sobrescribir && rut !== currentRut) {
+                    mostrarModalSobrescritura(pacientes[rut]);
+                    return;
+                }
+                
+                // Guardar paciente
+                pacientes[rut] = {
+                    rut,
+                    nombres,
+                    apellidos,
+                    direccion,
+                    ciudad,
+                    telefono,
+                    email,
+                    fechaNacimiento,
+                    estadoCivil,
+                    comentarios,
+                    fechaRegistro: pacientes[rut] && pacientes[rut].fechaRegistro ? 
+                                  pacientes[rut].fechaRegistro : new Date().toISOString(),
+                    fechaActualizacion: new Date().toISOString()
+                };
+                
+                guardarPacientes(pacientes);
+                alert(sobrescribir ? 'Datos del paciente actualizados correctamente' : 'Paciente guardado correctamente');
+                
+                // Actualizar la marca de tiempo
+                actualizarTimestamp(pacientes[rut].fechaActualizacion);
+                
+                limpiarFormulario();
+                ocultarModalSobrescritura();
+            }
+            
+            // Buscar pacientes por apellido
+            function buscarPacientes() {
+                const apellido = searchInput.value.trim().toLowerCase();
+                
+                if (!apellido) {
+                    alert('Por favor, ingrese un apellido para buscar');
+                    return;
+                }
+                
+                const pacientes = cargarPacientes();
+                const resultados = Object.values(pacientes).filter(paciente => 
+                    paciente.apellidos.toLowerCase().includes(apellido)
+                );
+                
+                mostrarResultados(resultados);
+            }
+            
+            // Mostrar resultados de búsqueda
+            function mostrarResultados(resultados) {
+                searchResults.innerHTML = '';
+                
+                if (resultados.length === 0) {
+                    searchResults.innerHTML = '<p>No se encontraron pacientes</p>';
+                    return;
+                }
+                
+                resultados.forEach(paciente => {
+                    const div = document.createElement('div');
+                    div.className = 'patient-item';
+                    div.innerHTML = `
+                        <strong>${paciente.nombres} ${paciente.apellidos}</strong>
+                        <div>RUT: ${paciente.rut}</div>
+                        <div>Tel: ${paciente.telefono}</div>
+                        <small>Actualizado: ${new Date(paciente.fechaActualizacion || paciente.fechaRegistro).toLocaleDateString()}</small>
+                    `;
+                    
+                    div.addEventListener('click', () => cargarPaciente(paciente));
+                    searchResults.appendChild(div);
+                });
+            }
+            
+            // Cargar paciente en el formulario
+            function cargarPaciente(paciente) {
+                document.getElementById('rut').value = paciente.rut;
+                document.getElementById('nombres').value = paciente.nombres;
+                document.getElementById('apellidos').value = paciente.apellidos;
+                document.getElementById('direccion').value = paciente.direccion;
+                document.getElementById('ciudad').value = paciente.ciudad;
+                document.getElementById('telefono').value = paciente.telefono;
+                document.getElementById('email').value = paciente.email;
+                document.getElementById('fechaNacimiento').value = paciente.fechaNacimiento;
+                document.getElementById('estadoCivil').value = paciente.estadoCivil;
+                document.getElementById('comentarios').value = paciente.comentarios;
+                
+                currentRut = paciente.rut;
+                
+                // Actualizar la marca de tiempo con la última edición
+                actualizarTimestamp(paciente.fechaActualizacion || paciente.fechaRegistro);
+            }
+            
+            // Función para formatear RUT automáticamente (sin puntos, con guión)
+            function formatearRUT(input) {
+                // Eliminar cualquier carácter que no sea número o K
+                let rut = input.value.replace(/[^0-9kK]/g, '').toUpperCase();
+                
+                // Separar el cuerpo del dígito verificador
+                if (rut.length > 1) {
+                    const cuerpo = rut.slice(0, -1);
+                    const dv = rut.slice(-1);
+                    
+                    // Aplicar formato: cuerpo sin puntos + guión + dígito verificador
+                    input.value = cuerpo + '-' + dv;
+                } else if (rut.length === 1) {
+                    input.value = rut;
+                }
+            }
+            
+            // Event Listeners
+            btnGuardar.addEventListener('click', () => guardarPaciente(false));
+            btnLimpiar.addEventListener('click', limpiarFormulario);
+            btnCerrar.addEventListener('click', () => {
+                if (confirm('¿Está seguro que desea cerrar el formulario? Se perderán los datos no guardados.')) {
+                    limpiarFormulario();
+                }
+            });
+            
+            btnBuscar.addEventListener('click', buscarPacientes);
+            
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    buscarPacientes();
+                }
+            });
+            
+            btnCancelar.addEventListener('click', ocultarModalSobrescritura);
+            btnSobrescribir.addEventListener('click', () => guardarPaciente(true));
+            
+            // Cerrar modal al hacer clic fuera
+            overwriteModal.addEventListener('click', (e) => {
+                if (e.target === overwriteModal) {
+                    ocultarModalSobrescritura();
+                }
+            });
+            
+            // Formatear RUT automáticamente al escribir
+            document.getElementById('rut').addEventListener('input', function(e) {
+                formatearRUT(e.target);
+            });
+        });
+    </script>
+</body>
+</html>
